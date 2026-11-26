@@ -13,3 +13,5 @@ data/
 *.csv
 *.db
 .env
+
+config/category_map.local.yaml

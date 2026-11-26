@@ -1,0 +1,117 @@
+settings:
+  fuzzy_threshold: 88
+  default_category: "Uncategorized"
+
+invalid_descriptions:
+  - "-"
+  - "??"
+  - "?"
+  - "n/a"
+
+categories:
+  Payroll & Labor:
+    exact:
+      - salary
+      - sweldo
+      - sahod
+    keywords:
+      - salary
+      - sweldo
+      - sahod
+
+  Telecom & Utilities:
+    exact:
+      - pldt
+      - dito
+    keywords:
+      - pldt
+      - dito
+      - electric
+      - kuryente
+      - water bill
+
+  Alcohol & Tobacco:
+    exact:
+      - beer
+      - tanduay
+      - mighty
+      - marlboro
+    keywords:
+      - beer
+      - tanduay
+      - mighty
+      - marlboro
+
+  Beverages & Ice:
+    exact:
+      - softdrinks
+      - softdrink
+      - yakult
+      - absolute
+      - ice tubes
+    keywords:
+      - softdrink
+      - yakult
+      - absolute
+      - ice tube
+
+  Bakery & Snacks:
+    exact:
+      - tinapay
+      - chicharon
+      - mani
+      - lemon square
+      - otap
+      - binangkal
+      - dila2
+      - dila2x
+      - nestle
+      - magnolia
+    keywords:
+      - tinapay
+      - chicharon
+      - dila2
+      - binangkal
+
+  Food & Fresh Ingredients:
+    exact:
+      - egg
+      - ulam
+      - lamas
+      - rice
+      - fish
+      - pastil
+      - oil
+      - lansones
+      - calamansi
+    keywords:
+      - ulam
+      - rice
+      - oil
+      - asin
+      - lamas
+      - pastil
+
+  Packaging & Cooking Fuel:
+    exact:
+      - cellophane
+      - butane
+    keywords:
+      - cellophane
+      - butane
+      - plastic
+
+  General Groceries:
+    exact:
+      - grocery
+      - kumpra
+    keywords:
+      - grocery
+      - kumpra
+      - palengke
+
+  Feeds & Animal Care:
+    exact:
+      - feeds
+    keywords:
+      - feeds
