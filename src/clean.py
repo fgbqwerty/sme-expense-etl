@@ -41,7 +41,7 @@ def parse_yes_no(series: pd.Series) -> pd.Series:
 def parse_amounts(series: pd.Series) -> pd.Series:
     amount_cleaned = (
         series.astype("string")
-        .str.replace(r"(?i)php|[₱,]", "", regex=True)
+        .str.replace(r"(?i)php|[₱,]", "", regex=True) # strip currency and commas (if ever there's one)
         .str.strip()
         .astype("float64", errors="coerce")
     )
