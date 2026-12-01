@@ -1,16 +1,9 @@
 import os
-from pathlib import Path
 
 import pandas as pd
 from dotenv import load_dotenv
 
 load_dotenv()
-
-excel_data = os.getenv('EXCEL_PATH')
-
-df = pd.read_excel(excel_data, sheet_name='Itemized Expenses', usecols=['Date', 'Description / Item', 'Family Expense (YES/NO)', 'Amount Paid'])
-
-unique_categories_count = df['Description / Item'].str.lower().value_counts().sort_values(ascending=False).head(50)
 
 EXPECTED_COLUMNS = {
     "Date": "expense_date",
@@ -24,12 +17,46 @@ def standardize_headers(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     df.columns = df.columns.str.strip()
 
-    missing = set(EXPECTED_COLUMNS) - set(df.columns)
+    missing = set(EXPECTED_COLUMNS) - set(df.columns) #  wahtdahale brayta diay ani na logic oy i-minus
     if missing:
         raise ValueError(f"Missing expected columns: {sorted(missing)}")
 
     return df[list(EXPECTED_COLUMNS)].rename(columns=EXPECTED_COLUMNS)
 
+
+
+def parse_dates(series: pd.Series) -> pd.Series:
+    return pd.to_datetime(series, errors="coerce", format="mixed")
+
+def parse_yes_no(series: pd.Series) -> pd.Series:
+    yesno_cleaned = (
+        series.astype("string")
+        .str.strip()
+        .str.lower()
+        .map({"yes": True, "no": False, "y": True, "n": False})
+        )
+    
+    return yesno_cleaned
+
+def parse_amounts(series: pd.Series) -> pd.Series:
+    amount_cleaned = (
+        series.astype("string")
+        .str.replace(r"(?i)php|[₱,]", "", regex=True)
+        .str.strip()
+        .astype("float64", errors="coerce")
+    )
+    return pd.to_numeric(amount_cleaned, errors="coerce")
+
 if __name__ == "__main__":
+
+    excel_data = os.getenv('EXCEL_PATH') 
+
+    df = pd.read_excel(excel_data, sheet_name='Itemized Expenses', usecols=['Date', 'Description / Item', 'Family Expense (YES/NO)', 'Amount Paid'])
+
+    unique_categories_count = df['Description / Item'].str.lower().value_counts().sort_values(ascending=False).head(50)
+    
     df = standardize_headers(df)
+    df["expense_date"] = parse_dates(df["expense_date"])
+    df["is_family_expense"] = parse_yes_no(df["is_family_expense"])
     print(df.head())
+    
