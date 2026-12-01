@@ -68,10 +68,12 @@ if __name__ == "__main__":
 
     excel_data = os.getenv('EXCEL_PATH') 
     df = pd.read_excel(excel_data, sheet_name='Itemized Expenses', usecols=['Date', 'Description / Item', 'Family Expense (YES/NO)', 'Amount Paid'])
+    df = standardize_headers(df)
+    df, spacer_count = drop_empty_rows(df)
 
     # unique_categories_count = df['Description / Item'].str.lower().value_counts().sort_values(ascending=False).head(50)
 
-    df = standardize_headers(df)
+    
     df["expense_date"] = parse_dates(df["expense_date"])
     df["raw_description"] = df["raw_description"].astype("string").str.strip()
     df["is_family_expense"] = parse_yes_no(df["is_family_expense"])
@@ -79,11 +81,9 @@ if __name__ == "__main__":
 
 
     # smoke test to see if the data is being read and parsed correctly
-    print(df.info())
-
     print(f"Total rows: {len(df)}")
-    print(f"Blank spacer rows: {df.isna().all(axis=1).sum()}")
-    print(f"Data rows: {len(df) - df.isna().all(axis=1).sum()}")
+    print(f"Blank spacer rows: {spacer_count}")
+    print(f"Data rows: {len(df) - spacer_count}")
     print("*" * 20)
 
     print(f"Blank description/item names: {df['raw_description'].isna().sum()}")
