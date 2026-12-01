@@ -43,20 +43,30 @@ def parse_amounts(series: pd.Series) -> pd.Series:
         series.astype("string")
         .str.replace(r"(?i)php|[₱,]", "", regex=True) # strip currency and commas (if ever there's one)
         .str.strip()
-        .astype("float64", errors="coerce")
     )
     return pd.to_numeric(amount_cleaned, errors="coerce")
 
 if __name__ == "__main__":
 
     excel_data = os.getenv('EXCEL_PATH') 
-
     df = pd.read_excel(excel_data, sheet_name='Itemized Expenses', usecols=['Date', 'Description / Item', 'Family Expense (YES/NO)', 'Amount Paid'])
 
-    unique_categories_count = df['Description / Item'].str.lower().value_counts().sort_values(ascending=False).head(50)
-    
+    # unique_categories_count = df['Description / Item'].str.lower().value_counts().sort_values(ascending=False).head(50)
+
     df = standardize_headers(df)
     df["expense_date"] = parse_dates(df["expense_date"])
+    df["raw_description"] = df["raw_description"].astype("string").str.strip()
     df["is_family_expense"] = parse_yes_no(df["is_family_expense"])
-    print(df.head())
+    df["amount_php"] = parse_amounts(df["amount_php"])
+
+
+    # smoke test to see if the data is being read and parsed correctly
+    print(df.info())
+
+    print(f"Total rows: {len(df)}")
+    print(f"Invalid dates: {df['expense_date'].isna().sum()}")
+    print(f"Blank description/item names: {df['raw_description'].isna().sum()}")
+    print(f"Invalid yes/no values: {df['is_family_expense'].isna().sum()}")
+    print(f"Invalid amounts: {df['amount_php'].isna().sum()}")
     
+    print(df.head(20))
