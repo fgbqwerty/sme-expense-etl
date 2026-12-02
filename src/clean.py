@@ -26,11 +26,11 @@ def standardize_headers(df: pd.DataFrame) -> pd.DataFrame:
 
 def drop_empty_rows(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
     df = df.copy()
-    
+
     if "excel_row" not in df.columns:
         df["excel_row"] = df.index + 2
     
-    data_cols = [col for col in df.columns if col != "excel_row"]
+    data_cols = ["expense_date", "raw_description", "amount_php"]
     
     is_blank = df[data_cols].apply(
         lambda col: col.isna() | col.astype("string").str.strip().eq("").fillna(False)
@@ -69,6 +69,7 @@ if __name__ == "__main__":
     excel_data = os.getenv('EXCEL_PATH') 
     df = pd.read_excel(excel_data, sheet_name='Itemized Expenses', usecols=['Date', 'Description / Item', 'Family Expense (YES/NO)', 'Amount Paid'])
     df = standardize_headers(df)
+    print(f"Total rows: {len(df)}")
     df, spacer_count = drop_empty_rows(df)
 
     # unique_categories_count = df['Description / Item'].str.lower().value_counts().sort_values(ascending=False).head(50)
@@ -81,13 +82,14 @@ if __name__ == "__main__":
 
 
     # smoke test to see if the data is being read and parsed correctly
-    print(f"Total rows: {len(df)}")
+   
     print(f"Blank spacer rows: {spacer_count}")
-    print(f"Data rows: {len(df) - spacer_count}")
+    print(f"Data rows: {len(df)}")
     print("*" * 20)
 
     print(f"Blank description/item names: {df['raw_description'].isna().sum()}")
     print(f"Invalid yes/no values: {df['is_family_expense'].isna().sum()}")
+    print(f"Invalid dates: {df['expense_date'].isna().sum()}")
     print(f"Invalid amounts: {df['amount_php'].isna().sum()}")
     print("*" * 20)
     
